@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "marfy",
+  "version": "${version}",
+  "name": "Marfy",
+  "description": "Hypixel SkyBlock slayer ranking widget: your rank among your guild and chosen players, and how much XP you need to pass the people above you.",
+  "authors": ["Me!"],
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.marfy.Marfy"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
