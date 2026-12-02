@@ -2,8 +2,40 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-version = "${project.version}+${project.minecraft_version}"
+// One source tree, several Minecraft versions:
+//   gradlew build            -> 26.2 jar, then every extra target's jar (each as its own nested Gradle run)
+//   gradlew build -Pmc=26.1.2 -> only that version
+// Version-specific code (com.marfy.compat.Compat) lives in src/<code_dir>/java. All jars go to build/libs.
+def extraTargets = ['26.1.2']
+def mcTarget = project.findProperty('mc')
+def mcName = project.minecraft_version
+def mcVersion = project.minecraft_version
+def loaderVersion = project.loader_version
+def fabricApiVersion = project.fabric_api_version
+def versionDir = project.code_dir
+if (mcTarget != null) {
+    if (!extraTargets.contains(mcTarget)) {
+        throw new GradleException("Unknown -Pmc=${mcTarget} (use ${extraTargets.join(', ')}, or leave it out for ${project.minecraft_version})")
+    }
+    def key = 'mc' + mcTarget.replace('.', '')
+    mcName = mcTarget
+    mcVersion = project.property("${key}_minecraft_version")
+    loaderVersion = project.property("${key}_loader_version")
+    fabricApiVersion = project.property("${key}_fabric_api_version")
+    versionDir = project.property("${key}_code")
+    // Own working folder so versions don't overwrite each other's classes; only the jar goes to build/libs
+    layout.buildDirectory = file("build/${key}")
+    base { libsDirectory = file('build/libs') }
+}
+
+version = "${project.version}+${mcName}"
 group = project.group
+
+sourceSets {
+    main {
+        java { srcDir "src/${versionDir}/java" }
+    }
+}
 
 repositories {
     mavenCentral()
@@ -11,16 +43,19 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    minecraft "com.mojang:minecraft:${mcVersion}"
     // No mappings: Minecraft 26.x is unobfuscated
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${loaderVersion}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
 }
 
+// The jar only loads on the Minecraft version it was built for, e.g. ~26.1.2
+def mcDependency = "~${mcName}"
 processResources {
     inputs.property "version", project.version
+    inputs.property "mcDependency", mcDependency
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": project.version, "mcDependency": mcDependency
     }
 }
 
@@ -31,4 +66,22 @@ tasks.withType(JavaCompile).configureEach {
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+}
+
+if (mcTarget == null) {
+    def previous = null
+    extraTargets.each { target ->
+        def taskName = 'build' + target.replace('.', '')
+        def after = previous
+        tasks.register(taskName, GradleBuild) {
+            description = "Builds marfy-<version>+${target}.jar into build/libs"
+            dir = projectDir
+            buildName = "marfy-${target}" // each nested build needs its own name
+            tasks = ['build']
+            startParameter.projectProperties = [mc: target]
+            if (after != null) mustRunAfter after
+        }
+        tasks.named('build') { finalizedBy taskName }
+        previous = taskName
+    }
 }

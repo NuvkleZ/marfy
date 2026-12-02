@@ -11,6 +11,7 @@ Leaderboard data comes from [**eliteskyblock.com**](https://eliteskyblock.com/) 
   total slayer XP
 - Shows **1 to 10 players above you**, each with the exact XP gap
 - Rank change since the leaderboard's last snapshot (▲ / ▼), your slayer level and XP
+- Background on/off
 - Full settings menu (`/marfy`) with the global top 10 and the players right above you
 - Drag-and-scroll widget editor (Move widget button)
 - No API key needed
@@ -27,7 +28,7 @@ Leaderboard data comes from [**eliteskyblock.com**](https://eliteskyblock.com/) 
 
 ## Requirements
 
-- Minecraft **26.2**
+- Minecraft **26.2** or **26.1.2** (separate jars)
 - Fabric Loader 0.20.1+ and Fabric API
 - Java 25
 
@@ -37,7 +38,9 @@ Leaderboard data comes from [**eliteskyblock.com**](https://eliteskyblock.com/) 
 gradlew build
 ```
 
-The jar ends up in `build/libs/`. Gradle picks an installed JDK 25 automatically (`gradle/gradle-daemon-jvm.properties`).
+This builds both jars into `build/libs/`: `marfy-<version>+26.2.jar` and `marfy-<version>+26.1.2.jar`.
+`gradlew build -Pmc=26.1.2` builds only the 26.1.2 one. The few calls that differ between versions are in
+`src/mc26_2` / `src/mc26_1` (`com.marfy.compat.Compat`). Gradle picks an installed JDK 25 automatically (`gradle/gradle-daemon-jvm.properties`).
 
 ## Data and API use
 

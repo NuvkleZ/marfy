@@ -16,6 +16,8 @@ public final class MarfyConfig {
     public static final int[] REFRESH_CHOICES = {5, 10, 15, 30, 60};
 
     public static boolean widget = true;
+    /** Dark box behind the widget. */
+    public static boolean background = true;
     public static Slayer slayer = Slayer.INFERNO;
     /** How many people above you the widget lists (1-10). */
     public static int above = 5;
@@ -35,6 +37,7 @@ public final class MarfyConfig {
             try (Reader r = Files.newBufferedReader(f, StandardCharsets.UTF_8)) { p.load(r); } catch (Exception e) { Marfy.LOG.warn("Could not read marfy.properties", e); }
         }
         widget = bool(p, "widget", true);
+        background = bool(p, "background", true);
         Slayer s = Slayer.byKey(p.getProperty("slayer", "blaze"));
         slayer = s != null ? s : Slayer.INFERNO;
         above = clamp(integer(p, "above", 5), 1, 10);
@@ -48,6 +51,7 @@ public final class MarfyConfig {
     public static void save() {
         Properties p = new Properties();
         p.setProperty("widget", String.valueOf(widget));
+        p.setProperty("background", String.valueOf(background));
         p.setProperty("slayer", slayer.eliteId);
         p.setProperty("above", String.valueOf(above));
         p.setProperty("onlyHypixel", String.valueOf(onlyHypixel));

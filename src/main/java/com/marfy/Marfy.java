@@ -37,7 +37,7 @@ public class Marfy implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Opened a tick later, otherwise closing the chat screen right after the command would close it again
-            if (openMenuNextTick) { openMenuNextTick = false; client.gui.setScreen(new MarfyScreen()); }
+            if (openMenuNextTick) { openMenuNextTick = false; com.marfy.compat.Compat.setScreen(client, new MarfyScreen()); }
             try { Ranking.tick(client); } catch (Exception e) { LOG.warn("Marfy tick error", e); }
         });
 

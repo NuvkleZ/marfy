@@ -104,7 +104,7 @@ public class MoveScreen extends Screen {
     @Override
     public void onClose() {
         MarfyConfig.save();
-        this.minecraft.gui.setScreen(parent);
+        com.marfy.compat.Compat.setScreen(this.minecraft, parent);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.marfy;
 
+import com.marfy.compat.Compat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +19,7 @@ import java.util.Locale;
  *   #7 DivansDye · 67.82M +9,157,274
  *   #8 LuckyOwl11535 · 62.95M +4,284,980
  *   #9 You · 58.66M
- *   Data: eliteskyblock.com · 2m ago
+ * Background (dark box + accent bar) can be turned off in the menu.
  */
 public final class RankHud {
     private RankHud() {}
@@ -27,8 +28,8 @@ public final class RankHud {
 
     public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
-        if (!MarfyConfig.widget || mc.player == null || mc.gui.hud.isHidden()) return;
-        if (mc.gui.screen() instanceof MoveScreen) return; // the move screen draws its own copy
+        if (!MarfyConfig.widget || mc.player == null || Compat.hudHidden(mc)) return;
+        if (Compat.screen(mc) instanceof MoveScreen) return; // the move screen draws its own copy
         if (MarfyConfig.onlyHypixel && !onHypixel(mc)) return;
         g.pose().pushMatrix();
         g.pose().translate(MarfyConfig.hudX, MarfyConfig.hudY);
@@ -49,13 +50,11 @@ public final class RankHud {
         Ranking.Result r = Ranking.result(s);
         if (r == null) {
             out.add(Component.literal("§7" + Ranking.status));
-            out.add(Component.literal("§8Data: eliteskyblock.com"));
             return out;
         }
         if (r.rank() <= 0) {
             out.add(Component.literal("§7Not on the leaderboard yet"));
             out.add(Component.literal("§8(needs " + Ranking.commas(r.minAmount()) + " XP)"));
-            out.add(Component.literal("§8Data: eliteskyblock.com"));
             return out;
         }
         out.add(Component.literal("§7Rank §e#" + Ranking.commas(r.rank()) + change(r) + levelText(s, r.amount())
@@ -73,7 +72,6 @@ public final class RankHud {
             String me = Minecraft.getInstance().getUser() != null ? Minecraft.getInstance().getUser().getName() : "You";
             out.add(Component.literal("§a#" + Ranking.commas(r.rank()) + " " + me + " §8· §7" + Ranking.shortNum(r.amount())));
         }
-        out.add(Component.literal("§8Data: eliteskyblock.com · " + Ranking.age(r.fetched())));
         return out;
     }
 
@@ -97,9 +95,11 @@ public final class RankHud {
     }
 
     public static void draw(GuiGraphicsExtractor g, Font font, List<Component> lines) {
-        int[] s = size(font, lines);
-        g.fill(0, 0, s[0], s[1], 0x80000000);
-        g.fill(0, 0, 1, s[1], 0xFFB060E0); // accent bar
+        if (MarfyConfig.background) {
+            int[] s = size(font, lines);
+            g.fill(0, 0, s[0], s[1], 0x80000000);
+            g.fill(0, 0, 1, s[1], 0xFFB060E0); // accent bar
+        }
         int y = PAD;
         for (Component c : lines) {
             g.text(font, c, PAD, y, 0xFFFFFFFF, true);

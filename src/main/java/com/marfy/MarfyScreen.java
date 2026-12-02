@@ -1,5 +1,6 @@
 package com.marfy;
 
+import com.marfy.compat.Compat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -49,6 +50,10 @@ public class MarfyScreen extends Screen {
 
         label("Widget", y);
         toggle(y, () -> MarfyConfig.widget, v -> MarfyConfig.widget = v);
+        y += ROW;
+
+        label("Background", y);
+        toggle(y, () -> MarfyConfig.background, v -> MarfyConfig.background = v);
         y += ROW;
 
         // Slayer: 3 per line; the selected one is coloured and disabled
@@ -105,7 +110,7 @@ public class MarfyScreen extends Screen {
         }).bounds(leftX, by, w3, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("§dMove widget"), b -> {
             MarfyConfig.save();
-            this.minecraft.gui.setScreen(new MoveScreen(this));
+            Compat.setScreen(this.minecraft, new MoveScreen(this));
         }).bounds(leftX + w3 + 4, by, w3, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose()).bounds(leftX + 2 * (w3 + 4), by, w3, 20).build());
     }
